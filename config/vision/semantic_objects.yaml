@@ -1,0 +1,17 @@
+# Every color or material variant of an object must use the same class id.
+# Generate the dataset under datasets/semantic_objects before running preflight.
+path: ../../datasets/semantic_objects
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: cube
+  1: cracker_box
+  2: sugar_box
+  3: tomato_soup_can
+  4: mustard_bottle
+  5: banana
+  6: large_clamp
+  7: carrot
+  8: basket

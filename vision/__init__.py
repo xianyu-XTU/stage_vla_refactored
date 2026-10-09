@@ -38,6 +38,15 @@ from vision.vision_runtime import (
     VisionRuntime,
     create_default_color_depth_detector,
 )
+from vision.yolo_deployment import (
+    DEFAULT_YOLO_CUBE_CHECKPOINT,
+    SHAPE_OBJECT_CLASSES,
+    V5_CUBE_CLASS_NAME_MAP,
+    create_contour_yolo_detector,
+    create_semantic_yolo_detector,
+    create_yolo_cube_detector,
+    create_yolo_cube_vision_service,
+)
 
 
 __all__ = [
@@ -47,6 +56,7 @@ __all__ = [
     "CompactRGBDNetwork",
     "Detection",
     "DEFAULT_CUBE_POSITION_BIASES_M",
+    "DEFAULT_YOLO_CUBE_CHECKPOINT",
     "IsaacCameraReader",
     "LearnedRGBDDetector",
     "LearnedRGBDRecognitionBackend",
@@ -57,16 +67,22 @@ __all__ = [
     "RecognitionResult",
     "SceneDetection",
     "SceneState",
+    "SHAPE_OBJECT_CLASSES",
     "StaticRecognitionBackend",
     "VisionFrame",
     "VisionRuntime",
     "VisionService",
     "VisionStateAdapter",
+    "V5_CUBE_CLASS_NAME_MAP",
     "YoloCubeRGBDDetector",
     "YoloRGBDDetector",
     "YoloRecognitionBackend",
     "decode_output",
     "create_default_color_depth_detector",
+    "create_contour_yolo_detector",
+    "create_semantic_yolo_detector",
+    "create_yolo_cube_detector",
+    "create_yolo_cube_vision_service",
     "install_rgbd_camera",
     "pack_rgbd",
 ]

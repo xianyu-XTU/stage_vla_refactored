@@ -16,6 +16,17 @@ def parse_arguments():
         default=str(Path(__file__).resolve().parent / "output" / "vision_check"),
     )
     parser.add_argument("--warmup-steps", type=int, default=4)
+    parser.add_argument(
+        "--backend",
+        choices=(
+            "semantic-yolo",
+            "contour-yolo",
+            "legacy-yolo-color",
+            "color-debug",
+        ),
+        default="semantic-yolo",
+    )
+    parser.add_argument("--yolo-checkpoint", type=Path)
     return parser.parse_args()
 
 
@@ -50,7 +61,14 @@ def main() -> None:
     import torch
 
     from simulation import create_two_cube_environment
-    from vision import IsaacCameraReader, create_default_color_depth_detector
+    from vision import (
+        DEFAULT_YOLO_CUBE_CHECKPOINT,
+        IsaacCameraReader,
+        create_contour_yolo_detector,
+        create_default_color_depth_detector,
+        create_semantic_yolo_detector,
+        create_yolo_cube_detector,
+    )
 
     environment = None
     try:
@@ -70,12 +88,58 @@ def main() -> None:
         rgb = frames.rgb[0]
         depth_m = frames.depth_m[0]
         calibration = frames.calibrations[0]
-        detector = create_default_color_depth_detector()
         labels = ("cube_2", "cube_1")
-        masks = {
-            label: detector.mask_for_label(rgb, label)
-            for label in labels
-        }
+        if arguments.backend == "legacy-yolo-color":
+            checkpoint = arguments.yolo_checkpoint or DEFAULT_YOLO_CUBE_CHECKPOINT
+            detector = create_yolo_cube_detector(checkpoint, device=device)
+            detections = {
+                detection.label: detection
+                for detection in detector.detect_one(
+                    rgb,
+                    depth_m,
+                    calibration=calibration,
+                )
+            }
+            masks = {}
+            print(f"Vision backend: legacy color-dependent YOLO ({checkpoint})")
+        elif arguments.backend in {"semantic-yolo", "contour-yolo"}:
+            if arguments.yolo_checkpoint is None:
+                raise ValueError(
+                    f"{arguments.backend} requires --yolo-checkpoint"
+                )
+            if arguments.backend == "semantic-yolo":
+                detector = create_semantic_yolo_detector(
+                    arguments.yolo_checkpoint,
+                    labels=("cube",),
+                    device=device,
+                )
+            else:
+                detector = create_contour_yolo_detector(
+                    arguments.yolo_checkpoint,
+                    labels=("cube",),
+                    device=device,
+                )
+            detections = {
+                detection.label: detection
+                for detection in detector.detect_one(
+                    rgb,
+                    depth_m,
+                    calibration=calibration,
+                )
+            }
+            masks = {}
+            print(f"Vision backend: {arguments.backend} ({arguments.yolo_checkpoint})")
+        else:
+            detector = create_default_color_depth_detector()
+            masks = {
+                label: detector.mask_for_label(rgb, label)
+                for label in labels
+            }
+            detections = {
+                label: detector.detect_one(rgb, depth_m, calibration, label)
+                for label in labels
+            }
+            print("Vision backend: color-depth")
 
         output_dir = Path(arguments.output_dir).resolve()
         _save_images(output_dir, rgb, depth_m, masks)
@@ -96,8 +160,13 @@ def main() -> None:
             ),
         )
         for label in labels:
-            detection = detector.detect_one(rgb, depth_m, calibration, label)
-            valid = masks[label] & np.isfinite(depth_m) & (depth_m > 0.05)
+            detection = detections.get(label)
+            mask = masks.get(label)
+            valid = (
+                np.zeros(depth_m.shape, dtype=bool)
+                if mask is None
+                else mask & np.isfinite(depth_m) & (depth_m > 0.05)
+            )
             rows, columns = np.nonzero(valid)
             point_summary = None
             if len(columns):
@@ -115,9 +184,15 @@ def main() -> None:
                     "robust_max": high.tolist(),
                 }
             print(
-                f"{label}: mask_pixels={int(masks[label].sum())} "
+                f"{label}: mask_pixels="
+                f"{None if mask is None else int(mask.sum())} "
                 f"detection={detection} point_cloud={point_summary}"
             )
+
+        if arguments.backend != "color-debug":
+            missing = [label for label in labels if label not in detections]
+            if missing:
+                raise RuntimeError(f"YOLO did not detect required labels: {missing}")
 
         scene = environment.unwrapped.scene
         print(

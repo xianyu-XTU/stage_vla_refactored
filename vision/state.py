@@ -13,10 +13,20 @@ class Detection:
     position_xyz_m: tuple[float, float, float]
     yaw_rad: float
     confidence: float
+    class_name: str | None = None
+    instance_id: str | None = None
 
     def validate(self) -> None:
         if not self.label or self.label.strip() != self.label:
             raise ValueError("Detection label must be a non-empty trimmed string")
+        if self.class_name is not None and (
+            not self.class_name or self.class_name.strip() != self.class_name
+        ):
+            raise ValueError("Detection class_name must be non-empty when provided")
+        if self.instance_id is not None and (
+            not self.instance_id or self.instance_id.strip() != self.instance_id
+        ):
+            raise ValueError("Detection instance_id must be non-empty when provided")
 
         values = (*self.position_xyz_m, self.yaw_rad, self.confidence)
 
@@ -28,6 +38,10 @@ class Detection:
 
         if not 0.0 <= self.confidence <= 1.0:
             raise ValueError("Detection confidence must be between 0 and 1")
+
+    @property
+    def category(self) -> str:
+        return self.label if self.class_name is None else self.class_name
 
 
 @dataclass(frozen=True)
@@ -64,6 +78,15 @@ class SceneState:
 
     def by_label(self) -> dict[str, Detection]:
         return {detection.label: detection for detection in self.detections}
+
+    def by_class(self) -> dict[str, tuple[Detection, ...]]:
+        grouped = {}
+        for detection in self.detections:
+            grouped.setdefault(detection.category, []).append(detection)
+        return {
+            class_name: tuple(instances)
+            for class_name, instances in grouped.items()
+        }
 
     def detection(self, label: str) -> Detection:
         try:

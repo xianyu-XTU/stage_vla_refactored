@@ -200,3 +200,112 @@ Run headless without recording for a faster physics check:
 The default video and JSON result are written under
 `E:\stage_vla\output\three_carrot_bin`.
 
+## YOLO cube vision
+
+The frozen V5 segmentation checkpoint is deployed at
+`vision/weight/yolo26n_cube_seg_pilot_v2_best.pt`. It recognizes the two
+simulator classes `red_cube` and `blue_cube`, which are mapped to the current
+task labels `cube_2` and `cube_1`. This legacy checkpoint depends on color and
+is retained only for regression checks. It is not the production contour model.
+
+The production `semantic-yolo` path uses RGB for shape, texture, and boundary
+information, while RGB-D supplies metric coordinates. Color is not a class:
+every color variant of one object type must share the same training label.
+Use strong hue, saturation, lighting, and material randomization so the model
+cannot treat one color as the definition of a class.
+
+The stricter `contour-yolo` alternative converts depth into a three-channel
+edge image, so RGB color never reaches the model. It requires a checkpoint
+trained on the same depth-contour representation. The old RGB checkpoint
+cannot be reused for either production path.
+
+Production classes describe object identity, never color. For example, red,
+blue, and green cubes are all annotated as `cube`; differently colored carrots
+are all `carrot`; both baskets are `basket`. Instance segmentation returns
+separate masks such as `cube_1` and `cube_2` while both detections retain the
+same semantic class `cube`.
+
+Install the optional runtime dependency with the Isaac Sim Python environment:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" -m pip install `
+  -r "E:\stage_vla\requirements-vision.txt"
+```
+
+Check one RGB-D frame without moving the robot:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\check_vision.py" `
+  --backend legacy-yolo-color --headless
+```
+
+Run the two-cube task with YOLO observations:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_two_cube_stack.py" `
+  --use-vision --vision-backend legacy-yolo-color
+```
+
+After an RGB semantic checkpoint is trained, use it explicitly:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_two_cube_stack.py" `
+  --use-vision --vision-backend semantic-yolo `
+  --yolo-checkpoint "E:\path\to\semantic_best.pt"
+```
+
+For a depth-contour checkpoint, select the contour backend:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_two_cube_stack.py" `
+  --use-vision --vision-backend contour-yolo `
+  --yolo-checkpoint "E:\path\to\contour_best.pt"
+```
+
+## Semantic YOLO training
+
+The training entry point is `train_vision.py`. Its default mode only validates
+the dataset and prints a summary; it cannot start training unless `--train` is
+provided explicitly. The default model is `yolo26n-seg.pt` and the task is
+instance segmentation.
+
+Place generated images and YOLO polygon labels under:
+
+```text
+datasets/semantic_objects/
+  images/train/
+  images/val/
+  images/test/
+  labels/train/
+  labels/val/
+  labels/test/
+```
+
+Use the semantic classes in `config/vision/semantic_objects.yaml`. All color
+and material variants of an object share one class. For example, every cube is
+class `cube`; names such as `red_cube` and `blue_cube` are rejected by the
+preflight check.
+
+Validate the dataset without loading a model or starting training:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\train_vision.py"
+```
+
+Training can later be started deliberately with:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\train_vision.py" `
+  --train --device 0 --epochs 100 --batch-size 16
+```
+
+Color, lighting, geometry, mosaic, mixup, and copy-paste augmentation are set
+in `vision/training/semantic_yolo.py`. Simulator dataset generation should
+also randomize color, material, lighting, pose, scale, and occlusion.
+

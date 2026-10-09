@@ -16,6 +16,22 @@ def parse_arguments():
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--no-video", action="store_true")
     parser.add_argument("--use-vision", action="store_true")
+    parser.add_argument(
+        "--vision-backend",
+        choices=(
+            "semantic-yolo",
+            "contour-yolo",
+            "legacy-yolo-color",
+            "color-debug",
+        ),
+        default="semantic-yolo",
+        help="RGB-D recognition backend used with --use-vision",
+    )
+    parser.add_argument(
+        "--yolo-checkpoint",
+        type=Path,
+        help="optional YOLO checkpoint override",
+    )
     return parser.parse_args()
 
 
@@ -45,7 +61,15 @@ def main() -> None:
     from evaluation import TaskReport
     from simulation import create_two_cube_environment
     from video import IsaacVideoTool
-    from vision import VisionRuntime
+    from vision import (
+        DEFAULT_YOLO_CUBE_CHECKPOINT,
+        VisionRuntime,
+        create_contour_yolo_detector,
+        create_semantic_yolo_detector,
+        create_yolo_cube_vision_service,
+    )
+    from vision.recognition import ObjectRecognitionModule, YoloRecognitionBackend
+    from vision.service import VisionService
 
     device = "cuda:0" if torch.cuda.is_available() else "cpu"
     environment = None
@@ -83,9 +107,52 @@ def main() -> None:
 
         vision_runtime = None
         if use_vision:
+            vision_service = None
+            if arguments.vision_backend == "legacy-yolo-color":
+                checkpoint = (
+                    arguments.yolo_checkpoint
+                    if arguments.yolo_checkpoint is not None
+                    else DEFAULT_YOLO_CUBE_CHECKPOINT
+                )
+                vision_service = create_yolo_cube_vision_service(
+                    checkpoint,
+                    device=device,
+                )
+                print(
+                    f"Vision backend: legacy color-dependent YOLO ({checkpoint})",
+                    flush=True,
+                )
+            elif arguments.vision_backend in {"semantic-yolo", "contour-yolo"}:
+                if arguments.yolo_checkpoint is None:
+                    raise ValueError(
+                        f"{arguments.vision_backend} requires --yolo-checkpoint"
+                    )
+                if arguments.vision_backend == "semantic-yolo":
+                    detector = create_semantic_yolo_detector(
+                        arguments.yolo_checkpoint,
+                        labels=("cube",),
+                        device=device,
+                    )
+                else:
+                    detector = create_contour_yolo_detector(
+                        arguments.yolo_checkpoint,
+                        labels=("cube",),
+                        device=device,
+                    )
+                vision_service = VisionService(
+                    ObjectRecognitionModule(YoloRecognitionBackend(detector))
+                )
+                print(
+                    f"Vision backend: {arguments.vision_backend} "
+                    f"({arguments.yolo_checkpoint})",
+                    flush=True,
+                )
+            else:
+                print("Vision backend: color-depth debug only", flush=True)
             vision_runtime = VisionRuntime(
                 environment,
                 action_interface=interface,
+                vision_service=vision_service,
             )
 
         agent = StageVLAAgent()

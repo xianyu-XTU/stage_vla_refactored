@@ -16,6 +16,9 @@ from vision import (
     VisionService,
     VisionStateAdapter,
     YoloRGBDDetector,
+    create_contour_yolo_detector,
+    create_semantic_yolo_detector,
+    create_yolo_cube_detector,
     create_default_color_depth_detector,
     decode_output,
     pack_rgbd,
@@ -171,14 +174,14 @@ class VisionTests(unittest.TestCase):
         class Result:
             boxes = Boxes()
             masks = Masks()
-            names = {0: "cube_2", 1: "cube_1"}
+            names = {0: "red_cube", 1: "blue_cube"}
 
         class Model:
             def predict(self, **kwargs):
                 self.kwargs = kwargs
                 return (Result(),)
 
-        detector = YoloRGBDDetector(model=Model(), labels=("cube_2", "cube_1"))
+        detector = create_yolo_cube_detector(model=Model(), device="cpu")
         detections = detector.detect_one(rgb, depth, calibration=calibration)
 
         self.assertEqual(
@@ -188,6 +191,110 @@ class VisionTests(unittest.TestCase):
         self.assertTrue(
             all(np.isfinite(detection.position_xyz_m).all() for detection in detections)
         )
+
+    def test_contour_yolo_input_is_independent_of_rgb_color(self):
+        rgb, depth, _calibration = synthetic_rgbd()
+        recolored = rgb[..., ::-1].copy()
+        detector = create_contour_yolo_detector(
+            checkpoint=None,
+            labels=("object",),
+            model=object(),
+            device="cpu",
+        )
+
+        original_input = detector.prepare_model_input(rgb, depth)
+        recolored_input = detector.prepare_model_input(recolored, depth)
+
+        self.assertTrue(np.array_equal(original_input, recolored_input))
+
+    def test_contour_yolo_preserves_multiple_instances_of_one_class(self):
+        rgb, depth, calibration = synthetic_rgbd()
+
+        class Boxes:
+            cls = torch.tensor((0.0, 0.0))
+            conf = torch.tensor((0.93, 0.88))
+
+        class Masks:
+            data = torch.from_numpy(
+                np.stack(
+                    (
+                        np.pad(
+                            np.ones((16, 18), dtype=np.float32),
+                            ((8, 40), (10, 52)),
+                        ),
+                        np.pad(
+                            np.ones((20, 24), dtype=np.float32),
+                            ((34, 10), (44, 12)),
+                        ),
+                    )
+                )
+            )
+
+        class Result:
+            boxes = Boxes()
+            masks = Masks()
+            names = {0: "cube"}
+
+        class Model:
+            def predict(self, **_kwargs):
+                return (Result(),)
+
+        detector = create_contour_yolo_detector(
+            checkpoint=None,
+            labels=("cube",),
+            model=Model(),
+            device="cpu",
+        )
+        detections = detector.detect_one(rgb, depth, calibration=calibration)
+        scene = SceneState(detections)
+
+        self.assertEqual(tuple(item.label for item in detections), ("cube_1", "cube_2"))
+        self.assertEqual(tuple(item.category for item in detections), ("cube", "cube"))
+        self.assertEqual(len(scene.by_class()["cube"]), 2)
+
+    def test_semantic_yolo_merges_color_aliases_into_one_class(self):
+        rgb, depth, calibration = synthetic_rgbd()
+
+        class Boxes:
+            cls = torch.tensor((0.0, 1.0))
+            conf = torch.tensor((0.93, 0.88))
+
+        class Masks:
+            data = torch.from_numpy(
+                np.stack(
+                    (
+                        np.pad(
+                            np.ones((16, 18), dtype=np.float32),
+                            ((8, 40), (10, 52)),
+                        ),
+                        np.pad(
+                            np.ones((20, 24), dtype=np.float32),
+                            ((34, 10), (44, 12)),
+                        ),
+                    )
+                )
+            )
+
+        class Result:
+            boxes = Boxes()
+            masks = Masks()
+            names = {0: "red_cube", 1: "blue_cube"}
+
+        class Model:
+            def predict(self, **_kwargs):
+                return (Result(),)
+
+        detector = create_semantic_yolo_detector(
+            checkpoint=None,
+            labels=("cube",),
+            class_name_map={"red_cube": "cube", "blue_cube": "cube"},
+            model=Model(),
+            device="cpu",
+        )
+        detections = detector.detect_one(rgb, depth, calibration=calibration)
+
+        self.assertEqual(tuple(item.label for item in detections), ("cube_1", "cube_2"))
+        self.assertEqual(tuple(item.category for item in detections), ("cube", "cube"))
 
 
 if __name__ == "__main__":

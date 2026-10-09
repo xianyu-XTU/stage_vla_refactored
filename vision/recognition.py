@@ -109,9 +109,19 @@ class ObjectRecognitionModule:
             if not isinstance(detection, Detection):
                 raise TypeError("Recognition backend must emit Detection instances")
             detection.validate()
-            if self.known_labels is not None and detection.label not in self.known_labels:
-                raise ValueError(f"Unknown detection label: {detection.label!r}")
-            if requested and detection.label not in requested:
+            if (
+                self.known_labels is not None
+                and detection.label not in self.known_labels
+                and detection.category not in self.known_labels
+            ):
+                raise ValueError(
+                    f"Unknown detection label or class: {detection.label!r}"
+                )
+            if (
+                requested
+                and detection.label not in requested
+                and detection.category not in requested
+            ):
                 continue
             if detection.confidence < self.confidence_floor:
                 rejected_low_confidence.append(detection.label)
@@ -196,7 +206,11 @@ class LearnedRGBDRecognitionBackend:
         if not request.candidate_labels:
             return detections
         requested = set(request.candidate_labels)
-        return tuple(item for item in detections if item.label in requested)
+        return tuple(
+            item
+            for item in detections
+            if item.label in requested or item.category in requested
+        )
 
 
 class YoloRecognitionBackend:
@@ -219,4 +233,8 @@ class YoloRecognitionBackend:
         if not request.candidate_labels:
             return detections
         requested = set(request.candidate_labels)
-        return tuple(item for item in detections if item.label in requested)
+        return tuple(
+            item
+            for item in detections
+            if item.label in requested or item.category in requested
+        )
