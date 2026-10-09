@@ -1,0 +1,210 @@
+{
+  "schema": "stage_vla_v7.external_asset_lock.v1",
+  "collection": "YCB axis-aligned visual object library",
+  "asset_version": "NVIDIA Isaac assets 6.0",
+  "base_url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.0/Isaac/Props/YCB/Axis_Aligned/",
+  "install_subdirectory": "Isaac/Props/YCB/Axis_Aligned",
+  "source_dataset": {
+    "name": "YCB Object and Model Set",
+    "url": "https://ycb-benchmarks.s3.amazonaws.com/index.html",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "distribution": {
+    "provider": "NVIDIA Isaac Sim",
+    "license_url": "https://docs.isaacsim.omniverse.nvidia.com/latest/common/license-isaac-sim-additional.html",
+    "redistribution_policy": "download externally; do not commit NVIDIA-hosted binaries"
+  },
+  "simulation_readiness": "visual USD only; add audited rigid-body collision and mass configuration before simulation",
+  "entrypoints": {
+    "002_master_chef_can": "002_master_chef_can.usd",
+    "007_tuna_fish_can": "007_tuna_fish_can.usd",
+    "008_pudding_box": "008_pudding_box.usd",
+    "009_gelatin_box": "009_gelatin_box.usd",
+    "010_potted_meat_can": "010_potted_meat_can.usd",
+    "011_banana": "011_banana.usd",
+    "019_pitcher_base": "019_pitcher_base.usd",
+    "021_bleach_cleanser": "021_bleach_cleanser.usd",
+    "024_bowl": "024_bowl.usd",
+    "025_mug": "025_mug.usd",
+    "035_power_drill": "035_power_drill.usd",
+    "036_wood_block": "036_wood_block.usd",
+    "037_scissors": "037_scissors.usd",
+    "040_large_marker": "040_large_marker.usd",
+    "051_large_clamp": "051_large_clamp.usd",
+    "052_extra_large_clamp": "052_extra_large_clamp.usd",
+    "061_foam_brick": "061_foam_brick.usd"
+  },
+  "files": [
+    {
+      "path": "002_master_chef_can.usd",
+      "size": 628309,
+      "sha256": "f5bd7d98fb23d777b0aa4710bcc93d3077b8e06cefaafe5863b11eb23f2c4175"
+    },
+    {
+      "path": "007_tuna_fish_can.usd",
+      "size": 458117,
+      "sha256": "da22c2bec9851089ef8d3047515e2b36e22d685290c5ec6f319206f338c4a90b"
+    },
+    {
+      "path": "008_pudding_box.usd",
+      "size": 460744,
+      "sha256": "e833edb71290afc24a4bea5ffc06714b5b07b26242d315dd796c001e6ea7b9b2"
+    },
+    {
+      "path": "009_gelatin_box.usd",
+      "size": 460834,
+      "sha256": "c2d00f6051d7212f9d8c627e12362786aa172ba2bc798688a7ff162cb19a19c6"
+    },
+    {
+      "path": "010_potted_meat_can.usd",
+      "size": 464493,
+      "sha256": "50472367ec0e026b2fb0372da279ef6f6f354225c4eb84a76fad307f132d8ada"
+    },
+    {
+      "path": "011_banana.usd",
+      "size": 458028,
+      "sha256": "d4d1fa7af05967365cd538824ac68401111c574865a7fba7bc76d861f54f25dd"
+    },
+    {
+      "path": "019_pitcher_base.usd",
+      "size": 467001,
+      "sha256": "369dff6efbbdadc86703e478dedd8cfe2467cefacb25bd69f8f8b7826eba753f"
+    },
+    {
+      "path": "021_bleach_cleanser.usd",
+      "size": 457749,
+      "sha256": "46e71250bb9574c7b3cad9a99864a78d6b59931365dfad26c90428629b5860a7"
+    },
+    {
+      "path": "024_bowl.usd",
+      "size": 461034,
+      "sha256": "fecb8efd02ec874af57fb3a4559b9be9cfb5c6af9094069e4b1ca6d71bbda154"
+    },
+    {
+      "path": "025_mug.usd",
+      "size": 556368,
+      "sha256": "923c7034200de93a233ea3a223e90e032336342ec6974c47223cefa1ed8d88c3"
+    },
+    {
+      "path": "035_power_drill.usd",
+      "size": 484104,
+      "sha256": "56b3e2147385c4c9b97c66c50650190875684c00c1c2a2cf0b521f72e9ed213e"
+    },
+    {
+      "path": "036_wood_block.usd",
+      "size": 462608,
+      "sha256": "8d4fa24d16ed45451122fe12be24a66de7043a8a3e3be9c0ac58d197c776f525"
+    },
+    {
+      "path": "037_scissors.usd",
+      "size": 468605,
+      "sha256": "d6be2399b52bc88be16f2facf0d33844604d7d25544dca15d6d4363c10bec834"
+    },
+    {
+      "path": "040_large_marker.usd",
+      "size": 464425,
+      "sha256": "73189a60294bda11af23ddfb00a43dda0e4b40ff661300034e8092480bc25634"
+    },
+    {
+      "path": "051_large_clamp.usd",
+      "size": 507215,
+      "sha256": "3c734dc8e228fcd396422e9290d75d49b4b9743d54d5034f15b89eb233660685"
+    },
+    {
+      "path": "052_extra_large_clamp.usd",
+      "size": 510142,
+      "sha256": "4f4b0fba10ec4999ab493c452a718631641f66c234bd1069b6e5c0108b6230b4"
+    },
+    {
+      "path": "061_foam_brick.usd",
+      "size": 464249,
+      "sha256": "117a5ea3afcf370730ad92a864aa89c7bca4c161753ac59d2eea13eb603e550d"
+    },
+    {
+      "path": "Materials/Textures/002_master_chef_can_COLOR.png",
+      "size": 13635419,
+      "sha256": "15501e1de0c3aa45443710d248368bba3a259c5e23c45fae936fabe01dae3651"
+    },
+    {
+      "path": "Materials/Textures/007_tuna_fish_can_COLOR.png",
+      "size": 10319795,
+      "sha256": "b3ee1e690cfc825e22fd998a6c844607043e02fe36650206066555526f55ca37"
+    },
+    {
+      "path": "Materials/Textures/008_pudding_box_COLOR.png",
+      "size": 11774885,
+      "sha256": "19bbe4971d72cb11c36ea74a924224f6cae7e0da08b4d50bf9b438ff3c31143d"
+    },
+    {
+      "path": "Materials/Textures/009_gelatin_box_COLOR.png",
+      "size": 11332968,
+      "sha256": "e2afc1692fbc58dd7ec9841fb98856839d2c5a0d1c4588190add74d3cdfe3844"
+    },
+    {
+      "path": "Materials/Textures/010_potted_meat_can_COLOR.png",
+      "size": 11030261,
+      "sha256": "543eeb94ba7f6ad15c9f6eff3dbb5f4b947415f5258e001ef94eef8994f9407e"
+    },
+    {
+      "path": "Materials/Textures/011_banana_COLOR.png",
+      "size": 6096662,
+      "sha256": "841dd1e67d23815cfaac3a14019c4dd8712d956664dab853a4d558353eba3795"
+    },
+    {
+      "path": "Materials/Textures/019_pitcher_base_COLOR.png",
+      "size": 7645626,
+      "sha256": "34ed9da0e4bebd59691e9a9b263792e7ecf01656e626aaa2e700e18cb6019db7"
+    },
+    {
+      "path": "Materials/Textures/021_bleach_cleanser_COLOR.png",
+      "size": 12843013,
+      "sha256": "c83c683196429aff67497514bfedd732d4bed4abdfe5ae22daf2ef5fbf3076d5"
+    },
+    {
+      "path": "Materials/Textures/024_bowl_COLOR.png",
+      "size": 7836979,
+      "sha256": "bc53e093e21cbd6640413a12a548f4d3e3544b9eeca5f08a2cc3f40aada43db4"
+    },
+    {
+      "path": "Materials/Textures/025_mug_COLOR.png",
+      "size": 8282618,
+      "sha256": "c0cd34ec9a0eb023173e0a8adbaa3e24dc9129780592e134adbc811e08a20a9f"
+    },
+    {
+      "path": "Materials/Textures/035_power_drill_COLOR.png",
+      "size": 8009103,
+      "sha256": "1ce0fbd4d28476ace764783cc0da5aa6033e64cceb97ba3eccbe673085bfe614"
+    },
+    {
+      "path": "Materials/Textures/036_wood_block_COLOR.png",
+      "size": 14005254,
+      "sha256": "d8cd6a69ad41c26da2e7608d5aaf8bbf1970fe02933dbe45182d692b1e690990"
+    },
+    {
+      "path": "Materials/Textures/037_scissors_COLOR.png",
+      "size": 4503890,
+      "sha256": "c2f0e21d607d50827151116fff0a03033f3960b04704608a227384449aae025e"
+    },
+    {
+      "path": "Materials/Textures/040_large_marker_COLOR.png",
+      "size": 4687059,
+      "sha256": "36bd303d1c71003df8118ff9095178b943cdf2b102cbfe5e70ee676a454dfc8a"
+    },
+    {
+      "path": "Materials/Textures/051_large_clamp_COLOR.png",
+      "size": 5751730,
+      "sha256": "bb3bf9637c93ffe067ff84c8b4276beaa7fbedaf472029d453c24dcb715560e8"
+    },
+    {
+      "path": "Materials/Textures/052_extra_large_clamp_COLOR.png",
+      "size": 8464027,
+      "sha256": "5a5d2d31d90f41992e4c43cab91841027d6540895f95b44e052e37a02a1607fe"
+    },
+    {
+      "path": "Materials/Textures/061_foam_brick_COLOR.png",
+      "size": 6495191,
+      "sha256": "c038d62fdc96a0a4ab34fde765b6e81b1a632b80cf08503e10e2f54ba8bfdf98"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "stage_vla.runtime.v1",
+  "command": "把红色方块放到蓝色方块上",
+  "robot": "franka",
+  "seed": 61081,
+  "use_vision": false,
+  "record_video": true,
+  "output_dir": "../output",
+  "video": {
+    "width": 640,
+    "height": 480,
+    "fps": 20.0
+  }
+}

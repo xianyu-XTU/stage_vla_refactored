@@ -1,0 +1,43 @@
+# Python caches and build products
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Local Python environments
+.venv/
+venv/
+env/
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Simulator and experiment outputs
+output/
+logs/
+runs/
+wandb/
+checkpoints/
+*.log
+*.mp4
+*.avi
+*.mov
+
+# Temporary files
+*.tmp
+*.bak
+~$*

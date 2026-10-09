@@ -1,0 +1,8 @@
+reach,
+grasp,
+lift,
+transport,
+align,
+descend,
+release_stabilize,
+retreat

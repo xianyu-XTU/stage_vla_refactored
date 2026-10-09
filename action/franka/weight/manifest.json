@@ -1,0 +1,46 @@
+{
+  "schema": "stage_vla.action_weights.v1",
+  "robot": "franka",
+  "weights": {
+    "ALIGN": {
+      "file": "align.pt",
+      "size": 226161,
+      "sha256": "8A9814528D4583FF1F1FEB9B347A00281213C1BCCBDC3ED5E63191DCFED9FA9A"
+    },
+    "DESCEND": {
+      "file": "descend.pt",
+      "size": 20949,
+      "sha256": "795C07A834D78CCC567279F2FDEA23790CD2D1A0703F415F95835F72FE36D80B"
+    },
+    "GRASP": {
+      "file": "grasp.pt",
+      "size": 226161,
+      "sha256": "6A25DE45CDB24DA8EF708BA72326EABBB31FA46777F99E3ACB34D1BA26282699"
+    },
+    "LIFT": {
+      "file": "lift.pt",
+      "size": 226147,
+      "sha256": "982A0FBC8D13EF42DC18D31015EA455B814BB23E9EBBC22E7D26A574FF09BD15"
+    },
+    "REACH": {
+      "file": "reach.pt",
+      "size": 223089,
+      "sha256": "0039BCC475FB76CE5B2C5FD175D438E56EC9EBE909D108B4538E4A0D9B89803F"
+    },
+    "RELEASE_STABILIZE": {
+      "file": "release_stabilize.pt",
+      "size": 25805,
+      "sha256": "241A7E2209309B1F67C8D9C77C31ED8A4CD4A5141BA1C870CFF78AB94AB2FA5A"
+    },
+    "RETREAT": {
+      "file": "retreat.pt",
+      "size": 11477,
+      "sha256": "42DD521DC4EB93EC57077759F6225FAE04C208EFF960F570EE4A829455114683"
+    },
+    "TRANSPORT": {
+      "file": "transport.pt",
+      "size": 226665,
+      "sha256": "9A63CA5E9E9C9FFEE589A4453B3B8BF33D6FDB9E7CEDCA527D39ED186F8B215D"
+    }
+  }
+}

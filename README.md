@@ -1,0 +1,202 @@
+# Stage VLA manual refactor
+
+This project keeps the verified Franka two-cube policy behavior while
+separating language, planning, action inference, simulation, vision, recording,
+training, and evaluation.
+
+## Runtime flow
+
+```text
+instruction
+  -> language/DeterministicLanguageProvider
+  -> interfaces/TaskPlan
+  -> orchestration/TaskPlanner
+  -> eight ActionToken values
+  -> action/ActionInterface
+  -> Franka controller
+  -> IsaacLab
+```
+
+The language provider is deterministic and local. It is the replacement point
+for a future language model; no external language model is required now.
+
+## Commands
+
+Check the eight policies and weights:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" "E:\stage_vla\project_check.py"
+```
+
+Run unit tests:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" -m unittest discover `
+  -s "E:\stage_vla\tests" -v
+```
+
+Run the configured stack task with GUI and video:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_two_cube_stack.py"
+```
+
+Use another supported instruction:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_two_cube_stack.py" `
+  --command "STACK(object=cube_2,target=cube_1)"
+```
+
+Open only the scene:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\open_two_cube_scene.py"
+```
+
+## Training data
+
+`train_action.py` accepts a PyTorch file containing:
+
+```python
+{
+    "observations": float_tensor_with_shape_N_by_D,
+    "actions": float_tensor_with_shape_N_by_5,
+}
+```
+
+Actions are normalized to `[-1, 1]`. New weights are written to the explicit
+`--output` path. Existing verified weights are not overwritten unless
+`--overwrite` is supplied.
+
+## Current validated scope
+
+- Robot: Franka Panda.
+- Task: `cube_2` (red) stacked on `cube_1` (blue).
+- Policies: REACH, GRASP, LIFT, TRANSPORT, ALIGN, DESCEND,
+  RELEASE_STABILIZE, RETREAT.
+- Output: five normalized policy values converted to the IsaacLab seven-value
+  Franka command by the controller.
+- Vision: optional RGB-D color/depth detector.
+- Language: Chinese, English, and stack DSL.
+
+Other robots, arbitrary objects, multi-relation physical execution, and a
+learned language model require new sensors, observations, policies, and
+validated weights. Their interfaces are present, but they are not claimed as
+working physical capabilities.
+
+## Local YCB assets
+
+The complete local YCB bundle is stored under:
+
+```text
+E:\stage_vla\assets\Isaac\Props\YCB
+```
+
+`simulation.ycb_assets` indexes 21 textured visual objects by their canonical
+YCB names. Four objects include vendor-provided physics USD files:
+`003_cracker_box`, `004_sugar_box`, `005_tomato_soup_can`, and
+`006_mustard_bottle`. The irregular `011_banana` and `051_large_clamp` use
+their visual meshes with locally generated convex-decomposition collision
+wrappers. The other 15 entries
+are marked `visual_only`; they must
+receive audited collision and mass data before they are used as rigid bodies.
+
+Verify all 46 copied files, including their SHA-256 hashes:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\validate_ycb_assets.py" --validate-usd
+```
+
+Look up a physics-ready USD without hard-coding a path:
+
+```python
+from simulation import get_ycb_asset
+
+cracker_box_usd = get_ycb_asset("003_cracker_box").simulation_path()
+```
+
+The existing eight action networks remain validated only for the original
+Franka cube observation format. Copying the YCB models makes the assets locally
+available, but does not by itself train a manipulation policy for them.
+
+## Centroid-based object stacking
+
+`run_object_stack.py` does not use the vision module. It reads the object's
+center of mass and orientation directly from IsaacLab, computes a reachable
+grasp point from the center and the object's local upright axis, and emits the
+same five-value action contract used by the Franka controller:
+
+```text
+[dx, dy, dz, dyaw, grip] -> Franka differential IK -> seven IsaacLab actions
+```
+
+This is a geometry reference policy, not a claim that the cube-trained neural
+weights generalize to YCB objects. The original two-cube entry point continues
+to use all eight neural policies and their existing weights.
+
+Run any of the six validated physical objects with the graphical interface:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_object_stack.py" `
+  --object tomato_soup_can
+```
+
+The accepted object names are `tomato_soup_can`, `sugar_box`, `cracker_box`,
+`mustard_bottle`, `banana`, and `large_clamp`. For a faster run without a
+window or video:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_object_stack.py" `
+  --object mustard_bottle `
+  --headless `
+  --no-video
+```
+
+The current executable scope is intentionally limited to those six assets.
+The other local YCB models are rendering assets only until collision geometry,
+mass, grasp width, friction, and placement orientation have been validated.
+
+`--task auto` runs the full eight-step stack chain for stackable objects. For
+an irregular object that cannot remain on the 4 cm support cube, such as
+`large_clamp`, it runs the validated pick chain `REACH -> GRASP -> LIFT`.
+Use `--task move` for `REACH -> GRASP -> LIFT -> TRANSPORT`; the object remains
+in the closed gripper and no placement is attempted. The mode can also be
+selected explicitly with `--task pick` or `--task stack`.
+
+The additional `carrot` object is generated locally as a tapered orange rigid
+body with visual leaves. It is not part of YCB and is validated for `pick` and
+`move`, not for stacking on the small support cube.
+
+## Three carrots into a basket
+
+`run_three_carrot_bin.py` creates three procedural carrots and the local Isaac
+Lab blue sorting-bin asset. The Franka arm places the carrots into three slots
+inside the basket, one at a time, using the full eight-action chain. Success is
+reported only when all three carrot centers remain inside the basket bounds.
+
+Run with the graphical interface and record a video:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_three_carrot_bin.py"
+```
+
+Run headless without recording for a faster physics check:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_three_carrot_bin.py" `
+  --headless `
+  --no-video
+```
+
+The default video and JSON result are written under
+`E:\stage_vla\output\three_carrot_bin`.
+
