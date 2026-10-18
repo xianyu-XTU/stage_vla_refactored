@@ -100,6 +100,18 @@ class IsaacVideoTool:
     def start(self) -> None:
         self.recorder.start()
 
+    def set_view(self, eye, target) -> None:
+        """Position the observer camera using a world-space look-at target."""
+
+        camera = self.base_environment.scene[self.camera_name]
+        camera.set_world_poses_from_view(
+            eyes=[tuple(float(value) for value in eye)],
+            targets=[tuple(float(value) for value in target)],
+            env_ids=[self.environment_index],
+        )
+        self.base_environment.sim.forward()
+        self.base_environment.scene.update(dt=self.base_environment.physics_dt)
+
     def capture(
         self,
         action_name,

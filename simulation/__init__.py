@@ -30,6 +30,10 @@ from simulation.ycb_physics import (
     build_mesh_collision_wrapper,
     ensure_generated_physics_asset,
 )
+from simulation.lunar_resource_environment import (
+    RECOVERY_ZONE_ASSET_NAME,
+    create_lunar_resource_environment,
+)
 
 
 __all__ = [
@@ -55,4 +59,6 @@ __all__ = [
     "get_physics_ycb_asset",
     "get_ycb_asset",
     "list_ycb_assets",
+    "RECOVERY_ZONE_ASSET_NAME",
+    "create_lunar_resource_environment",
 ]

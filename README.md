@@ -200,6 +200,40 @@ Run headless without recording for a faster physics check:
 The default video and JSON result are written under
 `E:\stage_vla\output\three_carrot_bin`.
 
+## Lunar resource competition task (no vision)
+
+`run_lunar_resource_challenge.py` reproduces the executable rules from the
+competition guide: a 1.0 m by 0.6 m lunar field, five blue/yellow resource
+blocks, and a fixed 0.20 m by 0.20 m red recovery zone.  The basic round
+recovers three resources containing both colors; the challenge round uses a
+seeded referee-style layout and recovers all five resources.
+
+This first version deliberately does not load a camera or vision model.
+Resource localization reads IsaacLab scene state and records
+`simulator_ground_truth` in the result report.  Manipulation still uses the
+full eight-action chain and raises every payload to a safe transport height
+before lateral motion.
+
+Run the challenge round without a window or video:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_lunar_resource_challenge.py" `
+  --round challenge --headless --no-video
+```
+
+Run the basic round with the graphical interface and video:
+
+```powershell
+& "E:\work\IsaacLab\_isaac_sim\python.bat" `
+  "E:\stage_vla\run_lunar_resource_challenge.py" `
+  --round basic
+```
+
+Reports are written under `output/lunar_resource_challenge/<round>/`.  The
+runtime score covers startup, localization, and recovery.  The guide's
+separately judged technical-document score is explicitly excluded.
+
 ## YOLO cube vision
 
 The frozen V5 segmentation checkpoint is deployed at

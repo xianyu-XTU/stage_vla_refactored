@@ -21,6 +21,24 @@ from task.multi_object_catalog import (
     ObjectPlacement,
     get_multi_object_task,
 )
+from task.lunar_resource_challenge import (
+    COMPETITION_FIELD_SIZE_M,
+    LUNAR_ROUNDS,
+    RECOVERY_SLOT_OFFSETS_XY_M,
+    RECOVERY_ZONE_CENTER_XY_M,
+    RECOVERY_ZONE_HALF_EXTENTS_XY_M,
+    RECOVERY_ZONE_SIZE_M,
+    RESOURCE_COLORS,
+    RESOURCE_LABELS,
+    RESOURCE_SCENE_NAMES,
+    RESOURCE_SIZE_XYZ_M,
+    LunarRoundSpec,
+    generate_resource_positions,
+    get_lunar_round,
+    plan_resource_order,
+    resource_inside_recovery_zone,
+    score_lunar_round,
+)
 
 
 __all__ = [
@@ -39,4 +57,20 @@ __all__ = [
     "object_inside_bin",
     "get_carrot_task_preset",
     "get_multi_object_task",
+    "COMPETITION_FIELD_SIZE_M",
+    "LUNAR_ROUNDS",
+    "LunarRoundSpec",
+    "RECOVERY_SLOT_OFFSETS_XY_M",
+    "RECOVERY_ZONE_CENTER_XY_M",
+    "RECOVERY_ZONE_HALF_EXTENTS_XY_M",
+    "RECOVERY_ZONE_SIZE_M",
+    "RESOURCE_COLORS",
+    "RESOURCE_LABELS",
+    "RESOURCE_SCENE_NAMES",
+    "RESOURCE_SIZE_XYZ_M",
+    "generate_resource_positions",
+    "get_lunar_round",
+    "plan_resource_order",
+    "resource_inside_recovery_zone",
+    "score_lunar_round",
 ]
