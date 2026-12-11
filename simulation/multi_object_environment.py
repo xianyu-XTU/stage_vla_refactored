@@ -108,7 +108,7 @@ def create_multi_object_sorting_environment(
     friction_coefficient = 0.8
 
     environment_config = parse_env_cfg(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         device=device,
         num_envs=1,
     )
@@ -126,7 +126,7 @@ def create_multi_object_sorting_environment(
     )
     environment_config.scene.robot.actuators[
         "panda_hand"
-    ].effort_limit_sim = 40.0
+    ].joint_effort_limit = 40.0
 
     for scene_name, asset, usd_path, start_xy in zip(
         OBJECT_ASSET_NAMES,
@@ -198,7 +198,7 @@ def create_multi_object_sorting_environment(
         install_observer_camera(environment_config)
 
     environment = gym.make(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         cfg=environment_config,
     )
     environment.unwrapped.stage_vla_multi_object_profile = {

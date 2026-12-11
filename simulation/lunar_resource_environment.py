@@ -42,7 +42,7 @@ def create_lunar_resource_environment(
     positions_xy = generate_resource_positions(round_spec.name, seed)
 
     environment_config = parse_env_cfg(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         device=device,
         num_envs=1,
     )
@@ -59,7 +59,7 @@ def create_lunar_resource_environment(
     )
     environment_config.scene.robot.actuators[
         "panda_hand"
-    ].effort_limit_sim = 40.0
+    ].joint_effort_limit = 40.0
 
     cube_properties = simulation_utils.RigidBodyPropertiesCfg(
         solver_position_iteration_count=16,
@@ -231,7 +231,7 @@ def create_lunar_resource_environment(
 
     print("[INFO]: Creating lunar resource competition environment...", flush=True)
     environment = gym.make(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         cfg=environment_config,
     )
     print("[INFO]: Lunar resource environment created.", flush=True)

@@ -62,6 +62,35 @@ class FrankaGripperAction(ActionTerm):
         self._object_width_m = float(cfg.object_width_m)
         self._max_compression_m = float(cfg.max_compression_m)
         self._initial_force_n = float(cfg.initial_force_n)
+        # [STAGE_LIGHT_GRIP_V2]
+        _env_init_f = __import__("os").environ.get("STAGE_GRIP_INITIAL_FORCE")
+        _env_min_f = __import__("os").environ.get("STAGE_GRIP_MIN_FORCE")
+        _env_comp = __import__("os").environ.get("STAGE_GRIP_MAX_COMP")
+        if _env_init_f is not None:
+            self._initial_force_n = float(_env_init_f)
+            self.cfg.initial_force_n = float(_env_init_f)
+            if _env_min_f is None and self._initial_force_n < float(self.cfg.min_force_n):
+                self.cfg.min_force_n = self._initial_force_n
+        if _env_min_f is not None:
+            self.cfg.min_force_n = float(_env_min_f)
+        if _env_comp is not None:
+            self._max_compression_m = float(_env_comp)
+            self.cfg.max_compression_m = float(_env_comp)
+        if any(v is not None for v in (_env_init_f, _env_min_f, _env_comp)):
+            print(
+                f"[LIGHT-GRIP-V2] initial={self._initial_force_n:.2f}N min={float(self.cfg.min_force_n):.2f}N "
+                f"max_comp={self._max_compression_m:.4f}m",
+                flush=True,
+            )
+
+        # [STAGE_GRIP_COUPLE_ENV]
+        _env_couple = __import__("os").environ.get("STAGE_GRIP_COUPLE")
+        if _env_couple is not None:
+            self.cfg.couple_finger_targets = bool(int(float(_env_couple)))
+            print(
+                f"[GRIP-COUPLE] couple_finger_targets={self.cfg.couple_finger_targets}",
+                flush=True,
+            )
 
     @property
     def action_dim(self) -> int:

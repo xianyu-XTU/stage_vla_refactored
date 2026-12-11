@@ -12,7 +12,7 @@ def create_two_cube_environment(
     from simulation.franka_gripper_action import FrankaGripperActionCfg
 
     environment_config = parse_env_cfg(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         device=device,
         num_envs=1,
     )
@@ -24,7 +24,7 @@ def create_two_cube_environment(
     )
     environment_config.scene.robot.actuators[
         "panda_hand"
-    ].effort_limit_sim = 40.0
+    ].joint_effort_limit = 40.0
 
     # Seed-61081 layout used by the old verified two-cube chain.
     environment_config.scene.cube_1.init_state.pos = (
@@ -68,7 +68,7 @@ def create_two_cube_environment(
         install_observer_camera(environment_config)
 
     environment = gym.make(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         cfg=environment_config,
     )
     return environment
@@ -111,7 +111,7 @@ def create_ycb_stack_environment(
     )
 
     environment_config = parse_env_cfg(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         device=device,
         num_envs=1,
     )
@@ -128,7 +128,7 @@ def create_ycb_stack_environment(
     )
     environment_config.scene.robot.actuators[
         "panda_hand"
-    ].effort_limit_sim = 40.0
+    ].joint_effort_limit = 40.0
 
     environment_config.scene.cube_2.spawn = simulation_utils.UsdFileCfg(
         usd_path=str(object_usd),
@@ -181,7 +181,7 @@ def create_ycb_stack_environment(
         install_observer_camera(environment_config)
 
     environment = gym.make(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         cfg=environment_config,
     )
     environment.unwrapped.stage_vla_object_profile = {

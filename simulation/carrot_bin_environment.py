@@ -59,7 +59,7 @@ def create_three_carrot_bin_environment(
     friction_coefficient = 0.8
 
     environment_config = parse_env_cfg(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         device=device,
         num_envs=1,
     )
@@ -76,7 +76,7 @@ def create_three_carrot_bin_environment(
     )
     environment_config.scene.robot.actuators[
         "panda_hand"
-    ].effort_limit_sim = 40.0
+    ].joint_effort_limit = 40.0
 
     environment_config.scene.blue_sorting_bin = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/BlueSortingBin",
@@ -131,7 +131,7 @@ def create_three_carrot_bin_environment(
 
     print("[INFO]: Creating three-carrot basket environment...", flush=True)
     environment = gym.make(
-        "Isaac-Stack-Cube-Franka-IK-Rel-v0",
+        "IsaacContrib-Stack-Cube-Franka-IK-Rel",
         cfg=environment_config,
     )
     print("[INFO]: Three-carrot basket environment created.", flush=True)

@@ -1,3 +1,5 @@
+import os
+
 import torch
 from torch import Tensor
 
@@ -50,6 +52,7 @@ class FrankaController:
         ):
             raise ValueError("Carry leveling angle must lie in [0, pi/2]")
         self.translation_limits_m = dict(self.TRANSLATION_LIMITS_M)
+        self.yaw_limit_rad = float(os.environ.get('STAGE_YAW_LIMIT', self.YAW_LIMIT_RAD))
 
         for action_name, limit_m in (translation_limits_m or {}).items():
             action_name = str(action_name).upper()
@@ -94,7 +97,7 @@ class FrankaController:
         translation_limit = self.translation_limits_m[action_name]
 
         isaac_action[:, :3] = action[:, :3] * translation_limit
-        isaac_action[:, 5] = action[:, 3] * self.YAW_LIMIT_RAD
+        isaac_action[:, 5] = action[:, 3] * self.yaw_limit_rad
         isaac_action[:, 6] = action[:, 4]
 
         if (
