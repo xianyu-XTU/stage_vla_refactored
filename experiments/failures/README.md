@@ -153,3 +153,7 @@ mechanism note. All JSONs are byte-identical copies of
 `~/stage_vla/output/...`; `index.json` records the origin path and SHA256 of
 each, so any number here can be re-derived by
 `python report_one.py <json> <tag>`.
+
+[`FAILURE_CAUSES_zh.md`](FAILURE_CAUSES_zh.md) is a single-document Chinese
+consolidation of the root-cause analysis (four mechanisms, per-experiment
+attribution table, and the list of conclusions that were later overturned).
