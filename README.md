@@ -90,12 +90,17 @@ working physical capabilities.
 
 ### Measured grip configuration
 
-For the `cube_2`-on-`cube_1` stack the best measured setting is
+For the `cube_2`-on-`cube_1` stack the locked setting is
 `STAGE_GRIP_INITIAL_FORCE=1.0`, `STAGE_GRIP_MIN_FORCE=0.5`,
-`STAGE_GRIP_MAX_COMP=0.0015`, `STAGE_GRIP_COUPLE=1`, `STAGE_YAW_LIMIT=0.10`:
-**98.00%** (980/1000 episodes, 95% CI 97.13–98.87) over 50 random seeds with
-zero dropped blocks. The previous 1.5 N / 1.8 mm setting measured 94.80% over
-6 seeds × 500 episodes. Full record, sweep scripts and raw per-run JSONs live in
+`STAGE_GRIP_MAX_COMP=0.0015`, `STAGE_GRIP_COUPLE=1`, `STAGE_YAW_LIMIT=0.10` with
+`--pd-radius 0`:
+**98.32%** (2458/2500 episodes, 95% CI 97.82–98.83), zero dropped blocks across
+the 2500-episode pool (50 random seeds × 20 episodes plus 3 seeds × 500
+episodes). The previous 1.5 N / 1.8 mm setting measured 94.80% over 6 seeds ×
+500 episodes. The configuration is pinned in
+[`experiments/light_grip/config/baseline_9832.json`](experiments/light_grip/config/baseline_9832.json)
+and reproduces as-is with `./run_baseline_9832.sh [SEED] [EPISODES]`. Full record,
+sweep scripts and raw per-run JSONs live in
 [`experiments/light_grip/`](experiments/light_grip/README.md).
 
 ## Local YCB assets

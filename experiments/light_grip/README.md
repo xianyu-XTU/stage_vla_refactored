@@ -1,8 +1,8 @@
 # Light-grip parameter study (`cube_2` on `cube_1`)
 
 This directory records the grip-force / compression sweep that took the two-cube
-stack from **94.80%** to **98.00%**, together with the scripts that produced it
-and the raw per-run JSONs.
+stack from **94.80%** to **98.32%** (2500 episodes), together with the scripts
+that produced it, the raw per-run JSONs, and the locked baseline configuration.
 
 All numbers below come from `eval_policy_500.py` with the pure r4 distilled
 weights (`--pd-radius 0`), `STAGE_GRIP_COUPLE=1`, `STAGE_YAW_LIMIT=0.10`, and
@@ -109,51 +109,122 @@ Per-1000-episode comparison with the 1.5 N setting:
 
 The two 95% confidence intervals do not overlap: **+3.20 pp**.
 
-## 5. Recommended configuration
+## 5. Locked baseline: `F10_C0015` (snapshot `9832`)
 
-```bash
-export STAGE_GRIP_INITIAL_FORCE=1.0
-export STAGE_GRIP_MIN_FORCE=0.5
-export STAGE_GRIP_MAX_COMP=0.0015
-export STAGE_GRIP_COUPLE=1
-export STAGE_YAW_LIMIT=0.10
-```
+This is the current action-parameter set. Everything is an environment variable
+read at start-up — **no source patch is applied**, and no task criterion is
+modified. Machine-readable copy: `config/baseline_9832.json`.
 
-`STAGE_GRIP_MIN_FORCE` has no effect in this range: `franka_gripper_action.py`
-computes `target = initial_force + closure * 0.1` with `closure` in `[0, 1]`, so
-the target never falls below the initial force and the lower clamp never binds.
-It is kept at 0.5 only for parity with older runs.
+| Knob | Value | Effect |
+|---|---:|---|
+| `STAGE_GRIP_INITIAL_FORCE` | **1.0 N** | the effective knob; grip force drives the result |
+| `STAGE_GRIP_MAX_COMP` | **0.0015 m** | inert in this range (see below) |
+| `STAGE_GRIP_MIN_FORCE` | 0.5 N | inert in this range (see below) |
+| `STAGE_GRIP_COUPLE` | 1 | two-finger symmetric coupling |
+| `STAGE_YAW_LIMIT` | 0.10 | wrist-yaw action scale, 5-D → 7-D mapping |
+| `--pd-radius` | 0 | object damping off; pure distilled policy |
+| `--num-envs` | 32 | batch size |
+| weights | r4 distilled | 8 policies, `52→5` for REACH and `55→5` for the rest |
+
+Two knobs look adjustable but are not:
+
+- `STAGE_GRIP_MIN_FORCE` never binds. `franka_gripper_action.py` computes
+  `target = initial_force + closure * 0.1` with `closure in [0, 1]`, so the target
+  never falls below the initial force and the lower clamp is unreachable. It is
+  kept at 0.5 only for parity with older runs.
+- `STAGE_GRIP_MAX_COMP` never binds at 1.0 N. It only enters through
+  `minimum_joint = max(joint_min, grasp_width/2 - max_compression)`; at 1.0 N the
+  force feedback balances before the compression limit is reached, which is why
+  `F10_C0015` and `F10_C0012` are numerically identical (same success, same single
+  timeout, same `|wz|` median).
+
+### Measured performance
+
+| Source | Episodes | Success | 95% CI |
+|---|---:|---:|---|
+| 50 random seeds × 20 ep | 1000 | 98.00% | 97.13–98.87 |
+| 3 seeds × 500 ep | 1500 | 98.53% | 97.92–99.14 |
+| **merged** | **2500** | **98.32%** | **97.82–98.83** |
+
+The merged figure is the reason the snapshot is named `9832`.
+
+### Weights pinned
+
+`action/franka/weight/manifest.json` is the source of truth; the snapshot under
+`~/stage_vla_baseline_9832_20261213/weight/` is byte-identical to it.
+
+| Action | Bytes | SHA256 |
+|---|---:|---|
+| ALIGN | 226161 | `8A9814528D4583FF…` |
+| DESCEND | 20949 | `795C07A834D78CCC…` |
+| GRASP | 226161 | `6A25DE45CDB24DA8…` |
+| LIFT | 226147 | `982A0FBC8D13EF42…` |
+| REACH | 223089 | `0039BCC475FB76CE…` |
+| RELEASE_STABILIZE | 25805 | `241A7E2209309B1F…` |
+| RETREAT | 11477 | `42DD521DC4EB93EC…` |
+| TRANSPORT | 226921 | `C723BC840E4EA4E1…` |
+
+Full hashes in `config/baseline_9832.json`; verify any copy with
+`scripts/verify_weights_sha.py`.
+
+### Rejected alternatives
+
+Measured at 500 episodes, seed 65136 (baseline for that seed: 98.40%, 7 timeouts):
+
+| Variant | Change | Success | TRANSPORT timeouts |
+|---|---|---:|---:|
+| B1 | near-region `a_xyz` dead-band 15 mm / 0.025 | 91.20% | 43 |
+| B2 | near-region `a_xyz` dead-band 20 mm / 0.030 | 92.00% | 37 |
+
+Freezing the tiny near-region corrections removes the only active damping the
+block has; with it gone the block keeps rotating until the angular-velocity gate
+times out. Drops stayed at 0 in both, so the entire regression is angular
+non-convergence, not lost grasps. The dead-band patch has been reverted
+(`controller markers: 0`). Raw JSONs for these two arms stay on the eval host at
+`output/routeB_ablation_s65136_ep500/` and are not committed.
 
 ## 6. Known limitations
 
 1. **20 episodes per seed resolve to 5 pp** (18/20 = 90%, 19/20 = 95%,
    20/20 = 100%). The apparent per-seed spread is mostly that quantization and
    must not be compared with the 1.16 pp spread measured at 500 episodes per
-   seed. The trustworthy number is the pooled 1000-episode figure.
-2. **The equivalence of 20-episode and 500-episode runs has not been verified.**
-   If short runs are systematically easier, 98.00% is optimistic. Re-running the
-   two worst seeds (65136, 66760) plus the historically hardest seed 69171 at
-   500 episodes each would settle it.
-3. Every probe result above is **single-seed**. Seed-level conclusions do not
-   transfer; only the pooled 50-seed number does.
+   seed. The trustworthy number is the pooled figure.
+2. **20-episode and 500-episode runs are now known to agree in the mean.** The
+   two seeds that scored 18/20 (65136, 66760) measured 98.40% at 500 episodes
+   each, and 69171 measured 98.80% — short runs neither inflated nor deflated the
+   estimate. The residual caveat is per-seed: a single 20-episode run still
+   carries ±5 pp, so seed-level rankings from short runs are noise.
+3. Every probe result in §2–§3 is **single-seed**. Seed-level conclusions do not
+   transfer; only the pooled numbers do.
 4. Failure totals attribute 19 of 20 failures in the 1.0 N sweep and 155 of 156
    in the 1.5 N runs; one episode in each falls between the LIFT and TRANSPORT
    stage counters and is not classified.
+5. The remaining 1.0 N failures are **roll/pitch**, not yaw: of 15 TRANSPORT
+   timeouts, 8 are `wx`-dominated and 5 `wy`-dominated, only 2 `wz` (median
+   `|wx|` 1.026, `|wy|` 0.724, `|wz|` 0.146 rad/s against a 1.0 rad/s gate). The
+   5-D action space has no roll/pitch channel (`isaac_action[:,3:5]` is
+   identically zero), so this term cannot be trained away with the current
+   action interface — only changed mechanically.
 
 ## 7. Layout
 
 ```
 experiments/light_grip/
 ├── README.md
+├── config/
+│   └── baseline_9832.json              # locked action parameters, hashes, measurements
 ├── scripts/
 │   ├── run_light_grip_probe_v2.sh      # six-arm probe (EPISODES=128 or 500)
 │   ├── summarize_light_grip_probe.py   # comparison report with CI / discriminability
 │   ├── run_ms50_ep20.sh                # 50 seeds x 20 episodes
 │   ├── summary_ms6.py                  # pooled per-seed + aggregate stats
-│   └── report_one.py                   # one-line stage summary for a single JSON
+│   ├── report_one.py                   # one-line stage summary for a single JSON
+│   ├── run_baseline_9832.sh            # exact locked-baseline run (installed at repo root)
+│   └── verify_weights_sha.py           # manifest vs files vs snapshot copy
 └── results/
     ├── probe_ep128_s69171/             # eval_<tag>.json for the seven probe arms
-    └── ms50_F10_ep20/                  # eval_ms_<seed>.json for the 50 seeds
+    ├── ms50_F10_ep20/                  # eval_ms_<seed>.json for the 50 seeds
+    └── verify_F10_3seed_ep500/         # eval_ms_<seed>.json for 65136 / 66760 / 69171
 ```
 
 ## 8. Reproducing
@@ -165,6 +236,9 @@ export OMNI_KIT_ACCEPT_EULA=YES
 
 cd ~/stage_vla
 
+# the locked baseline, one seed x 500 episodes (~11 min)
+./run_baseline_9832.sh 69171 500
+
 # six-arm probe, 128 episodes per arm (~17 min total)
 EPISODES=128 ./experiments/light_grip/scripts/run_light_grip_probe_v2.sh
 
@@ -174,11 +248,17 @@ EPISODES=128 ./experiments/light_grip/scripts/run_light_grip_probe_v2.sh
 # re-pool any results directory
 ~/env_isaaclab/bin/python experiments/light_grip/scripts/summary_ms6.py \
     output/ms50_F10_ep20
+
+# confirm the weights are the pinned ones before trusting any number
+~/env_isaaclab/bin/python experiments/light_grip/scripts/verify_weights_sha.py \
+    action/franka/weight
 ```
 
-Scripts expect to live next to the repository root in the paths shown above; the
-`.sh` drivers resolve the repo from `$REPO_DIR` (default `~/stage_vla`) and the
-interpreter from `$PY_BIN` (default `~/env_isaaclab/bin/python`).
+`run_baseline_9832.sh` is committed as the byte-identical copy installed at
+`~/stage_vla/run_baseline_9832.sh`; it hardcodes `cd ~/stage_vla` so it can be
+invoked from anywhere. The other `.sh` drivers resolve the repo from `$REPO_DIR`
+(default `~/stage_vla`) and the interpreter from `$PY_BIN` (default
+`~/env_isaaclab/bin/python`).
 
 ## 9. Note on runtime
 

@@ -1,0 +1,141 @@
+{
+  "schema": "stage_vla.baseline.v1",
+  "name": "F10_C0015",
+  "snapshot_id": "9832",
+  "locked": "2026-12-13",
+  "task": "two_cube_stack (cube_2 on cube_1)",
+  "robot": "franka",
+  "description": "Locked evaluation baseline. All knobs are environment variables; no source patch is applied. Weights are the pure r4 distilled policies.",
+
+  "action_parameters": {
+    "STAGE_GRIP_INITIAL_FORCE": 1.0,
+    "STAGE_GRIP_MIN_FORCE": 0.5,
+    "STAGE_GRIP_MAX_COMP": 0.0015,
+    "STAGE_GRIP_COUPLE": 1,
+    "STAGE_YAW_LIMIT": 0.1
+  },
+
+  "inert_parameters": {
+    "STAGE_GRIP_MIN_FORCE": "Does not bind at 1.0 N. franka_gripper_action.py computes target = initial_force + closure * 0.1 with closure in [0,1], so the target never drops below the initial force and the lower clamp is never reached. Kept at 0.5 only for parity with older runs."
+  },
+
+  "eval": {
+    "script": "eval_policy_500.py",
+    "episodes_per_seed": 500,
+    "num_envs": 32,
+    "headless": true,
+    "pd_radius": 0,
+    "task_criteria_modified": false
+  },
+
+  "measured": {
+    "merged_2500_episodes": {
+      "successes": 2458,
+      "episodes": 2500,
+      "pct": 98.32,
+      "ci95_pct": [97.82, 98.83],
+      "composition": "50 seeds x 20 ep (1000) + 3 seeds x 500 ep (1500)"
+    },
+    "ms50_random_seeds_x20ep": {
+      "successes": 980,
+      "episodes": 1000,
+      "pct": 98.0,
+      "ci95_pct": [97.13, 98.87],
+      "seed_range": "60000-69999, excluding 61081"
+    },
+    "three_seeds_x500ep": {
+      "successes": 1478,
+      "episodes": 1500,
+      "pct": 98.53,
+      "ci95_pct": [97.92, 99.14],
+      "seeds": {"65136": 98.4, "66760": 98.4, "69171": 98.8}
+    },
+    "single_seed_probe_69171_x128ep": {
+      "successes": 127,
+      "episodes": 128,
+      "pct": 99.22
+    }
+  },
+
+  "failure_profile_1n": {
+    "scope": "15 TRANSPORT timeouts / 1000 episodes, 0 drops",
+    "dominant_axis": {"wx": 8, "wy": 5, "wz": 2},
+    "medians_on_timeout": {
+      "abs_wx_rad_s": 1.026,
+      "abs_wy_rad_s": 0.724,
+      "abs_wz_rad_s": 0.146,
+      "abs_omega_rad_s": 1.486,
+      "rel_xy_m": 0.0014,
+      "speed_m_s": 0.012
+    },
+    "note": "At 1.5 N the limiting axis was yaw (median |wz| 0.964 rad/s); the light grip moves the residual to roll/pitch (wx, wy)."
+  },
+
+  "weights": {
+    "ALIGN": {
+      "file": "align.pt",
+      "size": 226161,
+      "sha256": "8A9814528D4583FF1F1FEB9B347A00281213C1BCCBDC3ED5E63191DCFED9FA9A"
+    },
+    "DESCEND": {
+      "file": "descend.pt",
+      "size": 20949,
+      "sha256": "795C07A834D78CCC567279F2FDEA23790CD2D1A0703F415F95835F72FE36D80B"
+    },
+    "GRASP": {
+      "file": "grasp.pt",
+      "size": 226161,
+      "sha256": "6A25DE45CDB24DA8EF708BA72326EABBB31FA46777F99E3ACB34D1BA26282699"
+    },
+    "LIFT": {
+      "file": "lift.pt",
+      "size": 226147,
+      "sha256": "982A0FBC8D13EF42DC18D31015EA455B814BB23E9EBBC22E7D26A574FF09BD15"
+    },
+    "REACH": {
+      "file": "reach.pt",
+      "size": 223089,
+      "sha256": "0039BCC475FB76CE5B2C5FD175D438E56EC9EBE909D108B4538E4A0D9B89803F"
+    },
+    "RELEASE_STABILIZE": {
+      "file": "release_stabilize.pt",
+      "size": 25805,
+      "sha256": "241A7E2209309B1F67C8D9C77C31ED8A4CD4A5141BA1C870CFF78AB94AB2FA5A"
+    },
+    "RETREAT": {
+      "file": "retreat.pt",
+      "size": 11477,
+      "sha256": "42DD521DC4EB93EC57077759F6225FAE04C208EFF960F570EE4A829455114683"
+    },
+    "TRANSPORT": {
+      "file": "transport.pt",
+      "size": 226921,
+      "sha256": "C723BC840E4EA4E1E5580449A0280B290D12D8EA35616E1C459757BDD0DD4A04"
+    }
+  },
+
+  "runtime": {
+    "python": "/home/xtu/env_isaaclab/bin/python",
+    "isaac_sim": "6.2.0.0",
+    "isaac_lab": "3.0.0",
+    "torch": "2.11.0+cu130",
+    "gpu": "RTX 4060 Ti 16GB",
+    "env": {
+      "ISAACSIM_ASSET_ROOT": "/home/xtu/isaac_local",
+      "TMPDIR": "$HOME/.cache/isaac_assets",
+      "OMNI_KIT_ACCEPT_EULA": "YES"
+    }
+  },
+
+  "snapshot_layout": {
+    "path": "~/stage_vla_baseline_9832_20261213/",
+    "weight/": "8 .pt files + manifest.json (byte-identical to action/franka/weight/)",
+    "code/": "franka_gripper_action.py (9178 B), franka_controller.py (4463 B, patch-free)"
+  },
+
+  "verification": {
+    "project_check_py": "All 8 action policies passed",
+    "weight_sha256": "8/8 match manifest.json, snapshot copies byte-identical (verify_weights_sha.py)",
+    "controller_markers": 0
+  }
+}
