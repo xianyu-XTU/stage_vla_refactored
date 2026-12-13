@@ -1,0 +1,81 @@
+{
+  "episodes": 20,
+  "full_successes": 20,
+  "overall_success_rate_pct": 100.0,
+  "avg_steps_on_success": 540.15,
+  "wall_time_sec": 40.11,
+  "stages": {
+    "REACH": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 3984,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 199.2
+    },
+    "GRASP": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 81,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 4.05
+    },
+    "LIFT": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 1572,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 78.6
+    },
+    "TRANSPORT": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 2639,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 131.95
+    },
+    "ALIGN": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 434,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 21.7
+    },
+    "DESCEND": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 361,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 18.05
+    },
+    "RELEASE_STABILIZE": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 75,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 3.75
+    },
+    "RETREAT": {
+      "reached": 20,
+      "passed": 20,
+      "failed": 0,
+      "timed_out": 0,
+      "pass_steps_sum": 1657,
+      "pass_rate_pct": 100.0,
+      "avg_pass_steps": 82.85
+    }
+  }
+}
