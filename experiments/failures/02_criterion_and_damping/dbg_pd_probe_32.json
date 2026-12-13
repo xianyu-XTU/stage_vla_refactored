@@ -1,0 +1,55 @@
+{
+  "episodes": 32,
+  "full_successes": 1,
+  "overall_success_rate_pct": 3.12,
+  "stages": {
+    "REACH": {
+      "reached": 32,
+      "passed": 32,
+      "failed": 0,
+      "timed_out": 0
+    },
+    "GRASP": {
+      "reached": 32,
+      "passed": 32,
+      "failed": 0,
+      "timed_out": 0
+    },
+    "LIFT": {
+      "reached": 32,
+      "passed": 2,
+      "failed": 30,
+      "timed_out": 0
+    },
+    "TRANSPORT": {
+      "reached": 2,
+      "passed": 1,
+      "failed": 0,
+      "timed_out": 1
+    },
+    "ALIGN": {
+      "reached": 1,
+      "passed": 1,
+      "failed": 0,
+      "timed_out": 0
+    },
+    "DESCEND": {
+      "reached": 1,
+      "passed": 1,
+      "failed": 0,
+      "timed_out": 0
+    },
+    "RELEASE_STABILIZE": {
+      "reached": 1,
+      "passed": 1,
+      "failed": 0,
+      "timed_out": 0
+    },
+    "RETREAT": {
+      "reached": 1,
+      "passed": 1,
+      "failed": 0,
+      "timed_out": 0
+    }
+  }
+}

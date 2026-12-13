@@ -1,0 +1,126 @@
+{
+  "config": {
+    "episodes_per_seed": 500,
+    "num_envs": 32,
+    "seeds": [
+      60577,
+      61966,
+      62051,
+      63969,
+      68008,
+      69171
+    ],
+    "grip": "initial 1.5N / min 1.0N / max_comp 1.8mm / couple on / yaw 0.10",
+    "weights": "r4 distilled transport.pt (226921 B)",
+    "reference_seed_61081": "481/500 = 96.20%"
+  },
+  "pooled": {
+    "episodes": 3000,
+    "successes": 2844,
+    "success_rate_pct": 94.8
+  },
+  "across_seeds": {
+    "seeds": 6,
+    "mean_pct": 94.8,
+    "median_pct": 94.5,
+    "min_pct": 93.6,
+    "max_pct": 96.2,
+    "std_pp": 1.16
+  },
+  "stages": {
+    "REACH": {
+      "mean_pass_rate_pct": 100.0,
+      "min_pass_rate_pct": 100.0,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 0
+    },
+    "GRASP": {
+      "mean_pass_rate_pct": 100.0,
+      "min_pass_rate_pct": 100.0,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 0
+    },
+    "LIFT": {
+      "mean_pass_rate_pct": 99.93,
+      "min_pass_rate_pct": 99.8,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 2,
+      "failures_total": 0
+    },
+    "TRANSPORT": {
+      "mean_pass_rate_pct": 95.13,
+      "min_pass_rate_pct": 93.8,
+      "max_pass_rate_pct": 96.8,
+      "timeouts_total": 145,
+      "failures_total": 1
+    },
+    "ALIGN": {
+      "mean_pass_rate_pct": 99.76,
+      "min_pass_rate_pct": 99.38,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 7
+    },
+    "DESCEND": {
+      "mean_pass_rate_pct": 99.97,
+      "min_pass_rate_pct": 99.79,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 1
+    },
+    "RELEASE_STABILIZE": {
+      "mean_pass_rate_pct": 100.0,
+      "min_pass_rate_pct": 100.0,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 0
+    },
+    "RETREAT": {
+      "mean_pass_rate_pct": 100.0,
+      "min_pass_rate_pct": 100.0,
+      "max_pass_rate_pct": 100.0,
+      "timeouts_total": 0,
+      "failures_total": 0
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 60577,
+      "successes": 474,
+      "rate_pct": 94.8,
+      "avg_steps_on_success": 566.38
+    },
+    {
+      "seed": 61966,
+      "successes": 471,
+      "rate_pct": 94.2,
+      "avg_steps_on_success": 563.11
+    },
+    {
+      "seed": 62051,
+      "successes": 481,
+      "rate_pct": 96.2,
+      "avg_steps_on_success": 552.53
+    },
+    {
+      "seed": 63969,
+      "successes": 469,
+      "rate_pct": 93.8,
+      "avg_steps_on_success": 560.41
+    },
+    {
+      "seed": 68008,
+      "successes": 481,
+      "rate_pct": 96.2,
+      "avg_steps_on_success": 553.14
+    },
+    {
+      "seed": 69171,
+      "successes": 468,
+      "rate_pct": 93.6,
+      "avg_steps_on_success": 559.32
+    }
+  ]
+}

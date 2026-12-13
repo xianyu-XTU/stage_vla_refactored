@@ -101,7 +101,9 @@ episodes). The previous 1.5 N / 1.8 mm setting measured 94.80% over 6 seeds ×
 [`experiments/light_grip/config/baseline_9832.json`](experiments/light_grip/config/baseline_9832.json)
 and reproduces as-is with `./run_baseline_9832.sh [SEED] [EPISODES]`. Full record,
 sweep scripts and raw per-run JSONs live in
-[`experiments/light_grip/`](experiments/light_grip/README.md).
+[`experiments/light_grip/`](experiments/light_grip/README.md). What was tried and
+did **not** work — with the raw JSON and the failure mechanism for each — is in
+[`experiments/failures/`](experiments/failures/README.md).
 
 ## Local YCB assets
 
