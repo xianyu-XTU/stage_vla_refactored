@@ -8,7 +8,7 @@ from action.franka.controller.upright import object_upright_axis_angle_xyzw
 class FrankaController:
     ACTION_DIM = 5
     ISAAC_ACTION_DIM = 7
-    YAW_LIMIT_RAD = 0.02
+    YAW_LIMIT_RAD = 0.01
     HOLDING_ACTIONS = {"GRASP", "LIFT", "TRANSPORT", "ALIGN", "DESCEND"}
     OPEN_ACTIONS = {"REACH", "RELEASE_STABILIZE", "RETREAT"}
 

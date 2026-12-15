@@ -1,0 +1,80 @@
+{
+  "name": "baseline_y001",
+  "adopted": "2026-12-13",
+  "episodes_reference": 500,
+  "num_envs": 32,
+  "pd_radius": 0.0,
+  "grip": {
+    "initial_force_n": 1.0,
+    "min_force_n": 0.5,
+    "max_compliance_m": 0.0015,
+    "couple": 1
+  },
+  "yaw_limit_rad": 0.01,
+  "yaw_limit_env_override": "STAGE_YAW_LIMIT",
+  "weights": "action/franka/weight/*.pt (r4 pure, 8 segments)",
+  "reference_3seed": {
+    "seeds": {
+      "65136": [
+        497,
+        500
+      ],
+      "66760": [
+        493,
+        500
+      ],
+      "69171": [
+        496,
+        500
+      ]
+    },
+    "total": [
+      1486,
+      1500
+    ],
+    "rate_pct": 99.07
+  },
+  "previous_baseline": {
+    "yaw_limit_rad": 0.1,
+    "total": [
+      1478,
+      1500
+    ],
+    "rate_pct": 98.53
+  },
+  "notes": "yaw 0.01 cuts ALIGN cumulative yaw 2.49 -> 0.19 rad with identical success rate; TRANSPORT timeouts 16 -> 10 over 1500 episodes.",
+  "confirmed_2026_12_15": {
+    "note": "3 seeds x 500 eps via run_baseline_9832.sh, controller default 0.01 (no env override), bit-identical to the Y001 sweep",
+    "runs": {
+      "69171": {
+        "episodes": 500,
+        "successes": 496,
+        "rate_pct": 99.2,
+        "align_avg_steps": 19.1,
+        "transport_timeouts": 4,
+        "lift_fails": 0
+      },
+      "65136": {
+        "episodes": 500,
+        "successes": 497,
+        "rate_pct": 99.4,
+        "align_avg_steps": 20.4,
+        "transport_timeouts": 3,
+        "lift_fails": 0
+      },
+      "66760": {
+        "episodes": 500,
+        "successes": 493,
+        "rate_pct": 98.6,
+        "align_avg_steps": 19.8,
+        "transport_timeouts": 3,
+        "lift_fails": 2
+      }
+    },
+    "total": [
+      1486,
+      1500
+    ],
+    "rate_pct": 99.07
+  }
+}

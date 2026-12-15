@@ -89,6 +89,114 @@ _DAGGER_REL: list = []
 _DAGGER_POOL_OBS: list = []
 _DAGGER_POOL_ACT: list = []
 
+# [FAIL-VIDEO] configuration (see patch_fail_video.py)
+_FVID_DIR = os.environ.get("STAGE_FAIL_VIDEO_DIR", "").strip()
+_FVID_TARGETS = os.environ.get("STAGE_FAIL_VIDEO_TARGETS", "").strip()
+_FVID_WIDTH = int(os.environ.get("STAGE_FAIL_VIDEO_WIDTH", "480"))
+_FVID_HEIGHT = int(os.environ.get("STAGE_FAIL_VIDEO_HEIGHT", "360"))
+_FVID_FPS = float(os.environ.get("STAGE_FAIL_VIDEO_FPS", "20"))
+_FVID_ENABLED = bool(_FVID_DIR)
+
+
+def _fvid_parse_targets():
+    out = []
+    for item in _FVID_TARGETS.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        parts = item.split(":")
+        if len(parts) < 2:
+            raise ValueError("bad target %r, expected batch:env[:label]" % item)
+        b = int(parts[0])
+        e = int(parts[1])
+        label = parts[2] if len(parts) > 2 else ("b%02d_e%02d" % (b, e))
+        out.append((b, e, label))
+    return out
+
+
+def _fvid_install(env_cfg):
+    from video.isaac_video_tool import install_observer_camera
+
+    install_observer_camera(
+        env_cfg,
+        width=_FVID_WIDTH,
+        height=_FVID_HEIGHT,
+        fps=_FVID_FPS,
+    )
+    print(
+        "[FAIL-VIDEO] observer camera %dx%d @ %.1f fps"
+        % (_FVID_WIDTH, _FVID_HEIGHT, _FVID_FPS),
+        flush=True,
+    )
+
+
+def _fvid_begin(env, batch_idx):
+    if not _FVID_ENABLED:
+        return []
+    from video.isaac_video_tool import IsaacVideoTool
+
+    base = getattr(env, "unwrapped", env)
+    recs = []
+    for b, e, label in _fvid_parse_targets():
+        if b != int(batch_idx):
+            continue
+        out = Path(_FVID_DIR) / ("%s_b%02d_e%02d.mp4" % (label, b, e))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tool = IsaacVideoTool(
+            base,
+            out,
+            width=_FVID_WIDTH,
+            height=_FVID_HEIGHT,
+            fps=_FVID_FPS,
+            environment_index=e,
+        )
+        tool.start()
+        recs.append([e, tool, out, 0])
+        print("[FAIL-VIDEO] recording batch %d env %d -> %s" % (b, e, out), flush=True)
+    return recs
+
+
+def _fvid_stop(rec, tag):
+    e, tool, out, n = rec
+    try:
+        res = tool.stop()
+        print(
+            "[FAIL-VIDEO] %s %s frames=%d dur=%.1fs err=%s"
+            % (tag, out.name, res.frames, res.duration_s, res.error),
+            flush=True,
+        )
+    except Exception as exc:
+        print("[FAIL-VIDEO] stop env %d failed: %s" % (e, exc), flush=True)
+
+
+def _fvid_step(recs, done):
+    if not recs:
+        return
+    live = []
+    for rec in recs:
+        e, tool, out, n = rec
+        try:
+            tool.capture("LIVE", n)
+            rec[3] = n + 1
+        except Exception as exc:
+            print("[FAIL-VIDEO] capture env %d failed: %s" % (e, exc), flush=True)
+            try:
+                tool.stop()
+            except Exception:
+                pass
+            continue
+        if bool(done[e]):
+            _fvid_stop(rec, "saved")
+            continue
+        live.append(rec)
+    recs[:] = live
+
+
+def _fvid_flush(recs):
+    for rec in list(recs):
+        _fvid_stop(rec, "saved-final")
+    recs[:] = []
+
 
 def _dagger_flush(env_i):
     if not _DAGGER_OBS[env_i]:
@@ -242,6 +350,8 @@ def create_eval_env(num_envs: int, device: str, seed: int, task_id: str | None =
                 setattr(env_cfg.terminations, attr_name, None)
 
     install_finger_contact_sensors(env_cfg)
+    if _FVID_ENABLED:  # [FAIL-VIDEO]
+        _fvid_install(env_cfg)
     return gym.make(resolved_task_id, cfg=env_cfg)
 
 
@@ -417,6 +527,7 @@ def run_evaluation(
         env.unwrapped.scene.write_data_to_sim()
         env.unwrapped.sim.forward()
         env.unwrapped.scene.update(dt=0.0)
+        _fvid_recs = _fvid_begin(env, batch_idx)  # [FAIL-VIDEO]
 
         stage_idx = torch.zeros(num_envs, dtype=torch.long, device=device)
         stage_steps = torch.zeros(num_envs, dtype=torch.long, device=device)
@@ -479,6 +590,8 @@ def run_evaluation(
                 isaac_actions[mask] = isaac_all[mask]
 
             env.step(isaac_actions)
+            if _fvid_recs:  # [FAIL-VIDEO]
+                _fvid_step(_fvid_recs, done)
             prev_action = torch.where(done.unsqueeze(-1), prev_action, full_actions)
             stage_steps[~done] += 1
             total_ep_steps[~done] += 1
@@ -548,6 +661,8 @@ def run_evaluation(
                         if next_name == "LIFT":
                             lift_ref_z[passed] = state["object_position"][passed, 2]
 
+        if _fvid_recs:  # [FAIL-VIDEO]
+            _fvid_flush(_fvid_recs)
         total_episodes += active_count
         elapsed = time.time() - start_time
         print(
@@ -664,7 +779,7 @@ def main() -> None:
 
     from isaaclab.app import AppLauncher
 
-    app_launcher = AppLauncher(headless=args.headless)
+    app_launcher = AppLauncher(headless=args.headless, enable_cameras=_FVID_ENABLED)  # [FAIL-VIDEO]
     simulation_app = app_launcher.app
 
     try:
